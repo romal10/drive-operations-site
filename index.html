@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ROM · Route &amp; Order Management</title>
+<meta name="description" content="ROM organisiert Fahrzeugüberführungen: Auftrag, Fahrer, Dokumentation und Abrechnung an einem Ort.">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root { --page:#FAF9F7; --white:#fff; --ink:#161B33; --dim:#4B536F; --faint:#7A829E; --line:rgba(22,27,51,.09); --violet:#6D4FE0; --deep:#5638C8; --tint:#F0ECFD; --shadow:0 1px 2px rgba(22,27,51,.04),0 20px 50px -24px rgba(22,27,51,.22); }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:80px; }
+  body { margin:0; background:var(--page); color:var(--ink); font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3 { overflow-wrap:break-word; }
+  svg { display:block; max-width:100%; height:auto; }
+  .wrap { max-width:1120px; margin:0 auto; padding-inline:22px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(250,249,247,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .brand { display:flex; align-items:center; gap:11px; }
+  .brand img { width:34px; height:34px; border-radius:9px; }
+  .name { display:flex; flex-direction:column; line-height:1.15; font-size:19px; font-weight:800; letter-spacing:.02em; }
+  .name small { font-size:11px; font-weight:500; letter-spacing:0; color:var(--faint); white-space:nowrap; }
+  nav { display:flex; align-items:center; gap:28px; }
+  nav a { text-decoration:none; color:var(--dim); font-size:15px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding:13px 24px; border-radius:999px; font-weight:600; font-size:16px; line-height:1.2; text-decoration:none; border:1px solid var(--line); background:var(--white); color:var(--ink); white-space:nowrap; }
+  .btn.primary { background:linear-gradient(135deg,#8A6BF5,#5B3FD0); color:#fff; border-color:transparent; box-shadow:0 10px 26px -10px rgba(91,63,208,.65); }
+  nav .btn { padding:9px 18px; font-size:14px; color:var(--ink); }
+  nav .btn.primary { color:#fff; }
+  .hero { display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center; padding-top:72px; }
+  .pill { display:inline-block; padding:6px 14px; border-radius:999px; background:var(--tint); color:var(--deep); font-size:13px; font-weight:600; }
+  h1 { font-size:clamp(34px,4.8vw,58px); line-height:1.07; letter-spacing:-.035em; margin:20px 0; }
+  h1 em { font-style:normal; color:var(--violet); display:block; }
+  .lead { color:var(--dim); font-size:19px; margin:0 0 28px; max-width:50ch; }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; }
+  .app-off { color:#B86E00; font-size:14px; margin:14px 0 0; }
+  section.wrap { padding-top:108px; }
+  .center { text-align:center; }
+  h2 { font-size:clamp(28px,3.6vw,40px); line-height:1.14; letter-spacing:-.025em; margin:0 0 12px; }
+  .sub { color:var(--dim); margin:0 auto; max-width:58ch; }
+  .journey { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:48px; }
+  .stop { background:var(--white); border:1px solid var(--line); border-radius:22px; padding:22px; text-align:left; }
+  .stop .art { background:var(--page); border-radius:16px; padding:10px; margin-bottom:18px; }
+  .stop b { display:block; font-size:18px; letter-spacing:-.01em; }
+  .stop p { margin:6px 0 0; color:var(--dim); font-size:15px; }
+  .num { display:inline-block; font-size:12px; font-weight:700; color:var(--deep); letter-spacing:.1em; margin-bottom:6px; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:44px; }
+  .card { background:var(--white); border:1px solid var(--line); border-radius:22px; padding:28px; }
+  .card svg { width:46px; height:46px; margin-bottom:16px; }
+  .card h3 { margin:0 0 8px; font-size:19px; letter-spacing:-.01em; }
+  .card p { margin:0; color:var(--dim); font-size:15.5px; }
+  details { background:var(--white); border:1px solid var(--line); border-radius:16px; padding:18px 22px; margin:12px auto 0; max-width:760px; }
+  summary { font-weight:600; cursor:pointer; }
+  details p { color:var(--dim); margin:10px 0 0; font-size:15.5px; }
+  .faq-list { margin-top:34px; }
+  .cta { margin-top:108px; padding:58px 24px; border-radius:30px; background:var(--tint); text-align:center; }
+  .cta .sub { margin-bottom:26px; }
+  footer { margin-top:72px; padding:28px 0 44px; border-top:1px solid var(--line); color:var(--faint); font-size:14px; }
+  @media (max-width:980px) { .journey { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:860px) { nav a:not(.btn) { display:none; } .hero { grid-template-columns:minmax(0,1fr); padding-top:46px; } .cards { grid-template-columns:minmax(0,1fr); } section.wrap { padding-top:76px; } }
+  @media (max-width:560px) { .journey { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:359px) { .name small { display:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="assets/icon.png" alt="" width="34" height="34"><span class="name">ROM<small>Route &amp; Order Management</small></span></div>
+  <nav><a href="#so">So funktioniert es</a><a href="#vorteile">Vorteile</a><a href="#fragen">Fragen</a><a class="btn primary app-link" href="#so">Anmelden</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <span class="pill">Für Überführungsdienste und ihre Fahrer</span>
+    <h1>Fahrzeuge bewegen. <em>Alles im Blick.</em></h1>
+    <p class="lead">ROM verbindet Büro und Fahrer: vom ersten Auftrag über die Dokumentation am Fahrzeug bis zur Abrechnung.</p>
+    <div class="actions"><a class="btn primary" href="#so">So funktioniert es</a><a class="btn app-link" href="#so">Anmelden</a></div>
+    <p class="app-off" hidden>Die Anmeldung ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.</p>
+  </div>
+  <svg viewBox="0 0 520 420" role="img" aria-label="Illustration: eine Route vom Start zum Ziel mit einem Fahrzeug">
+    <defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6BF5"/><stop offset="1" stop-color="#5B3FD0"/></linearGradient></defs>
+    <rect x="10" y="10" width="500" height="400" rx="36" fill="#F0ECFD"/>
+    <g stroke="#fff" stroke-width="14" fill="none" opacity=".9"><path d="M10 130H510M10 290H510M150 10V410M360 10V410"/></g>
+    <path d="M90 340C90 250 200 300 220 220S320 190 330 140 400 90 430 84" fill="none" stroke="url(#v)" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 20"/>
+    <circle cx="90" cy="340" r="17" fill="#fff" stroke="#5B3FD0" stroke-width="8"/>
+    <path d="M430 38c-25 0-42 19-42 42 0 30 42 62 42 62s42-32 42-62c0-23-17-42-42-42z" fill="url(#v)"/><circle cx="430" cy="80" r="15" fill="#fff"/>
+    <g transform="translate(178 188)">
+      <ellipse cx="92" cy="88" rx="92" ry="9" fill="#161B33" opacity=".12"/>
+      <path d="M12 70V50c0-7 5-12 12-14l24-6 22-22c4-4 9-6 15-6h38c7 0 13 3 17 8l18 24 12 3c8 2 12 8 12 15v18c0 5-4 8-9 8H21c-5 0-9-3-9-8z" fill="#161B33"/>
+      <path d="M62 30l17-17c2-2 5-3 8-3h12v20zM107 10h15c4 0 7 2 10 5l11 15h-36z" fill="#CFC4FA"/>
+      <circle cx="48" cy="78" r="17" fill="#161B33" stroke="#fff" stroke-width="6"/><circle cx="142" cy="78" r="17" fill="#161B33" stroke="#fff" stroke-width="6"/>
+      <rect x="170" y="48" width="9" height="10" rx="3" fill="#FFC857"/>
+    </g>
+    <g transform="translate(40 52)"><rect width="150" height="62" rx="16" fill="#fff"/><circle cx="30" cy="31" r="14" fill="#E3F6EF"/><path d="M23 31l5 5 9-10" fill="none" stroke="#0E9F72" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="54" y="20" width="76" height="8" rx="4" fill="#161B33" opacity=".75"/><rect x="54" y="36" width="52" height="7" rx="3.5" fill="#7A829E" opacity=".45"/></g>
+    <g transform="translate(322 316)"><rect width="158" height="62" rx="16" fill="#fff"/><rect x="18" y="16" width="24" height="30" rx="5" fill="#F0ECFD"/><path d="M24 26h12M24 32h12M24 38h8" stroke="#5B3FD0" stroke-width="2.5" stroke-linecap="round"/><rect x="56" y="20" width="80" height="8" rx="4" fill="#161B33" opacity=".75"/><rect x="56" y="36" width="48" height="7" rx="3.5" fill="#7A829E" opacity=".45"/></g>
+  </svg>
+</div>
+
+<section class="wrap center" id="so">
+  <h2>So funktioniert es</h2>
+  <p class="sub">Vier Stationen, ein durchgehender Ablauf.</p>
+  <div class="journey">
+    <div class="stop"><div class="art"><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="52" y="16" width="96" height="106" rx="12" fill="#fff" stroke="#CFC4FA" stroke-width="3"/><rect x="78" y="8" width="44" height="18" rx="7" fill="#6D4FE0"/><g stroke="#CFC4FA" stroke-width="7" stroke-linecap="round"><path d="M70 50h60M70 70h60M70 90h36"/></g><circle cx="148" cy="100" r="22" fill="#6D4FE0"/><path d="M148 90v20M138 100h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <span class="num">STATION 1</span><b>Auftrag</b><p>Im Büro erfassen und an den passenden Fahrer geben.</p></div>
+    <div class="stop"><div class="art"><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="44" y="34" width="112" height="78" rx="14" fill="#161B33"/><rect x="78" y="22" width="44" height="18" rx="6" fill="#161B33"/><circle cx="100" cy="73" r="26" fill="#CFC4FA"/><circle cx="100" cy="73" r="14" fill="#6D4FE0"/><circle cx="141" cy="48" r="5" fill="#FFC857"/><g fill="none" stroke="#6D4FE0" stroke-width="4" stroke-linecap="round"><path d="M24 44V26h18M176 44V26h-18M24 98v18h18M176 98v18h-18"/></g></svg></div>
+      <span class="num">STATION 2</span><b>Übernahme</b><p>Der Fahrer hält den Zustand des Fahrzeugs am Handy fest.</p></div>
+    <div class="stop"><div class="art"><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M26 102c40 0 22-48 66-48s30-30 82-30" fill="none" stroke="#6D4FE0" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/><circle cx="26" cy="102" r="11" fill="#fff" stroke="#6D4FE0" stroke-width="6"/><circle cx="174" cy="24" r="13" fill="#6D4FE0"/><g transform="translate(68 62)"><path d="M2 34V24c0-4 3-6 6-7l12-3 11-11c2-2 5-3 8-3h18c4 0 7 2 9 4l9 12 6 2c4 1 6 4 6 8v8z" fill="#161B33"/><circle cx="21" cy="36" r="9" fill="#161B33" stroke="#fff" stroke-width="3"/><circle cx="68" cy="36" r="9" fill="#161B33" stroke="#fff" stroke-width="3"/></g></svg></div>
+      <span class="num">STATION 3</span><b>Fahrt und Übergabe</b><p>Das Büro sieht den Stand. Am Ziel wird die Übergabe bestätigt.</p></div>
+    <div class="stop"><div class="art"><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M58 12h84v108l-14-9-14 9-14-9-14 9-14-9-14 9z" fill="#fff" stroke="#CFC4FA" stroke-width="3" stroke-linejoin="round"/><g stroke="#CFC4FA" stroke-width="7" stroke-linecap="round"><path d="M76 38h48M76 56h48M76 74h24"/></g><circle cx="140" cy="92" r="24" fill="#0E9F72"/><path d="M129 92l8 8 15-16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="num">STATION 4</span><b>Abrechnung</b><p>Aus erledigten Touren wird die Rechnung.</p></div>
+  </div>
+</section>
+
+<section class="wrap center" id="vorteile">
+  <h2>Was Sie davon haben</h2>
+  <p class="sub">Weniger Rückfragen, weniger Zettel, klare Nachweise.</p>
+  <div class="cards" style="text-align:left">
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><circle cx="24" cy="24" r="12" fill="none" stroke="#5B3FD0" stroke-width="3"/><path d="M24 17v7l5 4" fill="none" stroke="#5B3FD0" stroke-width="3" stroke-linecap="round"/></svg><h3>Zeit sparen</h3><p>Angaben werden einmal erfasst und stehen überall zur Verfügung.</p></div>
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><path d="M24 11l11 4v9c0 7-5 11-11 13-6-2-11-6-11-13v-9z" fill="none" stroke="#5B3FD0" stroke-width="3" stroke-linejoin="round"/><path d="M19 24l4 4 7-8" fill="none" stroke="#5B3FD0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Absichern</h3><p>Jede Tour ist nachvollziehbar dokumentiert, falls später Fragen kommen.</p></div>
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><path d="M13 35V25M24 35V13M35 35V20" stroke="#5B3FD0" stroke-width="5" stroke-linecap="round"/></svg><h3>Überblick behalten</h3><p>Offene Aufgaben, Zahlungen und Auswertungen auf einen Blick.</p></div>
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><rect x="16" y="9" width="16" height="30" rx="4" fill="none" stroke="#5B3FD0" stroke-width="3"/><path d="M22 33h4" stroke="#5B3FD0" stroke-width="3" stroke-linecap="round"/></svg><h3>Unterwegs nutzbar</h3><p>Auf dem Smartphone, auch wenn das Netz einmal fehlt.</p></div>
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><circle cx="19" cy="19" r="5" fill="none" stroke="#5B3FD0" stroke-width="3"/><circle cx="33" cy="21" r="4" fill="none" stroke="#5B3FD0" stroke-width="3"/><path d="M10 36c1-6 5-9 9-9s8 3 9 9M30 29c4 0 7 2 8 7" fill="none" stroke="#5B3FD0" stroke-width="3" stroke-linecap="round"/></svg><h3>Klare Rollen</h3><p>Büro und Fahrer sehen jeweils das, was sie für ihre Arbeit brauchen.</p></div>
+    <div class="card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F0ECFD"/><rect x="13" y="22" width="22" height="16" rx="4" fill="none" stroke="#5B3FD0" stroke-width="3"/><path d="M17 22v-5a7 7 0 0114 0v5" fill="none" stroke="#5B3FD0" stroke-width="3"/></svg><h3>Geschützt</h3><p>Zugang nur mit freigeschaltetem Konto, Übertragung verschlüsselt.</p></div>
+  </div>
+</section>
+
+<section class="wrap center" id="fragen">
+  <h2>Häufige Fragen</h2>
+  <div class="faq-list" style="text-align:left">
+    <details><summary>Für wen ist ROM gedacht?</summary><p>Für Betriebe, die Fahrzeuge überführen, zustellen oder abholen, und für ihre Fahrerinnen und Fahrer.</p></details>
+    <details><summary>Was brauche ich dafür?</summary><p>Ein Smartphone unterwegs und im Büro einen Computer oder ein Tablet mit aktuellem Browser.</p></details>
+    <details><summary>Müssen meine Kunden etwas installieren?</summary><p>Nein.</p></details>
+    <details><summary>Wie bekomme ich einen Zugang?</summary><p>Konten werden vor der ersten Nutzung freigeschaltet. Wenden Sie sich an die Person, die Ihnen diese Seite geschickt hat.</p></details>
+    <details><summary>Kann ich mehr sehen, bevor ich mich entscheide?</summary><p>Eine ausführliche Vorstellung gibt es auf persönliche Einladung.</p></details>
+  </div>
+</section>
+
+<div class="wrap"><div class="cta">
+  <h2>Schon dabei?</h2>
+  <p class="sub">Dienstleister und Fahrer mit Konto melden sich hier an.</p>
+  <a class="btn primary app-link" href="#so">Anmelden</a>
+  <p class="app-off" hidden>Die Anmeldung ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.</p>
+</div></div>
+</main>
+
+<footer><div class="wrap">ROM · Route &amp; Order Management · Die Darstellungen sind Illustrationen.</div></footer>
+
+<script>
+// die App läuft auf unserem eigenen Server; die Adresse ändert sich nach einem Neustart und wird deshalb jedes Mal nachgeschlagen
+fetch('https://api.github.com/gists/a886074f0c9a7625d09d285c16e500b1', { cache: 'no-store' })
+  .then(r => r.json())
+  .then(g => {
+    const url = new URL(JSON.parse(Object.values(g.files)[0].content).url);
+    if (url.protocol !== 'https:') throw new Error('not https');
+    document.querySelectorAll('.app-link').forEach(a => { a.href = url.href; });
+  })
+  .catch(() => document.querySelectorAll('.app-off').forEach(e => { e.hidden = false; }));
+</script>
+</body>
+</html>
