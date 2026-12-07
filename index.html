@@ -153,6 +153,8 @@ fetch('https://api.github.com/gists/a886074f0c9a7625d09d285c16e500b1', { cache: 
     const url = new URL(JSON.parse(Object.values(g.files)[0].content).url);
     if (url.protocol !== 'https:') throw new Error('not https');
     document.querySelectorAll('.app-link').forEach(a => { a.href = url.href; });
+    // ein Link mit "#!…" (z. B. eine persönliche Einladung) führt direkt weiter in die App
+    if (/^#![a-z]+(=[a-z0-9.-]+)?$/.test(location.hash)) location.replace(url.href.split('#')[0] + '#' + location.hash.slice(2));
   })
   .catch(() => document.querySelectorAll('.app-off').forEach(e => { e.hidden = false; }));
 </script>
