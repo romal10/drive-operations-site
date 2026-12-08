@@ -146,17 +146,33 @@
 <footer><div class="wrap">ROM · Route &amp; Order Management · Die Darstellungen sind Illustrationen.</div></footer>
 
 <script>
-// die App läuft auf unserem eigenen Server; die Adresse ändert sich nach einem Neustart und wird deshalb jedes Mal nachgeschlagen
-fetch('https://api.github.com/gists/a886074f0c9a7625d09d285c16e500b1', { cache: 'no-store' })
-  .then(r => r.json())
-  .then(g => {
+// die App läuft auf unserem eigenen Server; die Adresse ändert sich nach einem Neustart und wird deshalb jedes Mal nachgeschlagen.
+// GitHub lässt anonyme Abfragen nur begrenzt oft pro Stunde und Adresse zu (von allen Besuchern hinter derselben Adresse geteilt);
+// wird das überschritten, verwenden wir die zuletzt gültige Adresse aus diesem Browser weiter, statt die Seite als "nicht erreichbar" zu zeigen.
+const STORE_KEY = 'rom-backend-url';
+const useUrl = (href) => {
+  document.querySelectorAll('.app-link').forEach((a) => { a.href = href; });
+  // ein Link mit "#!…" (z. B. eine persönliche Einladung) führt direkt weiter in die App
+  if (/^#![a-z]+(=[a-z0-9.-]+)?$/.test(location.hash)) location.replace(href.split('#')[0] + '#' + location.hash.slice(2));
+};
+const lookup = (signal) => fetch('https://api.github.com/gists/a886074f0c9a7625d09d285c16e500b1', { cache: 'no-store', signal })
+  .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  .then((g) => {
     const url = new URL(JSON.parse(Object.values(g.files)[0].content).url);
     if (url.protocol !== 'https:') throw new Error('not https');
-    document.querySelectorAll('.app-link').forEach(a => { a.href = url.href; });
-    // ein Link mit "#!…" (z. B. eine persönliche Einladung) führt direkt weiter in die App
-    if (/^#![a-z]+(=[a-z0-9.-]+)?$/.test(location.hash)) location.replace(url.href.split('#')[0] + '#' + location.hash.slice(2));
-  })
-  .catch(() => document.querySelectorAll('.app-off').forEach(e => { e.hidden = false; }));
+    return url.href;
+  });
+const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+const attempt = (n) => lookup(withTimeout(6000))
+  .then((href) => { try { localStorage.setItem(STORE_KEY, href); } catch {} useUrl(href); })
+  .catch((err) => {
+    if (n < 2) return new Promise((r) => setTimeout(r, 1200)).then(() => attempt(n + 1));
+    let cached = null;
+    try { cached = localStorage.getItem(STORE_KEY); } catch {}
+    if (cached) useUrl(cached);
+    else document.querySelectorAll('.app-off').forEach((e) => { e.hidden = false; });
+  });
+attempt(1);
 </script>
 </body>
 </html>
