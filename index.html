@@ -33,7 +33,6 @@
   h1 em { font-style:normal; color:var(--violet); display:block; }
   .lead { color:var(--dim); font-size:19px; margin:0 0 28px; max-width:50ch; }
   .actions { display:flex; gap:12px; flex-wrap:wrap; }
-  .app-off { color:#B86E00; font-size:14px; margin:14px 0 0; }
   section.wrap { padding-top:108px; }
   .center { text-align:center; }
   h2 { font-size:clamp(28px,3.6vw,40px); line-height:1.14; letter-spacing:-.025em; margin:0 0 12px; }
@@ -65,7 +64,7 @@
 <body>
 <header><div class="wrap">
   <div class="brand"><img src="assets/icon.png" alt="" width="34" height="34"><span class="name">ROM<small>Route &amp; Order Management</small></span></div>
-  <nav><a href="#so">So funktioniert es</a><a href="#vorteile">Vorteile</a><a href="#fragen">Fragen</a><a class="btn primary app-link" href="#so">Anmelden</a></nav>
+  <nav><a href="#so">So funktioniert es</a><a href="#vorteile">Vorteile</a><a href="#fragen">Fragen</a><a class="btn primary app-link" href="https://romal10.github.io/rom/">Anmelden</a></nav>
 </div></header>
 
 <main>
@@ -74,8 +73,7 @@
     <span class="pill">Für Überführungsdienste und ihre Fahrer</span>
     <h1>Fahrzeuge bewegen. <em>Alles im Blick.</em></h1>
     <p class="lead">ROM verbindet Büro und Fahrer: vom ersten Auftrag über die Dokumentation am Fahrzeug bis zur Abrechnung.</p>
-    <div class="actions"><a class="btn primary" href="#so">So funktioniert es</a><a class="btn app-link" href="#so">Anmelden</a></div>
-    <p class="app-off" hidden>Die Anmeldung ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.</p>
+    <div class="actions"><a class="btn primary" href="#so">So funktioniert es</a><a class="btn app-link" href="https://romal10.github.io/rom/">Anmelden</a></div>
   </div>
   <svg viewBox="0 0 520 420" role="img" aria-label="Illustration: eine Route vom Start zum Ziel mit einem Fahrzeug">
     <defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6BF5"/><stop offset="1" stop-color="#5B3FD0"/></linearGradient></defs>
@@ -138,41 +136,15 @@
 <div class="wrap"><div class="cta">
   <h2>Schon dabei?</h2>
   <p class="sub">Dienstleister und Fahrer mit Konto melden sich hier an.</p>
-  <a class="btn primary app-link" href="#so">Anmelden</a>
-  <p class="app-off" hidden>Die Anmeldung ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.</p>
+  <a class="btn primary app-link" href="https://romal10.github.io/rom/">Anmelden</a>
 </div></div>
 </main>
 
 <footer><div class="wrap">ROM · Route &amp; Order Management · Die Darstellungen sind Illustrationen.</div></footer>
 
 <script>
-// die App läuft auf unserem eigenen Server; die Adresse ändert sich nach einem Neustart und wird deshalb jedes Mal nachgeschlagen.
-// GitHub lässt anonyme Abfragen nur begrenzt oft pro Stunde und Adresse zu (von allen Besuchern hinter derselben Adresse geteilt);
-// wird das überschritten, verwenden wir die zuletzt gültige Adresse aus diesem Browser weiter, statt die Seite als "nicht erreichbar" zu zeigen.
-const STORE_KEY = 'rom-backend-url';
-const useUrl = (href) => {
-  document.querySelectorAll('.app-link').forEach((a) => { a.href = href; });
-  // ein Link mit "#!…" (z. B. eine persönliche Einladung) führt direkt weiter in die App
-  if (/^#![a-z]+(=[a-z0-9.-]+)?$/.test(location.hash)) location.replace(href.split('#')[0] + '#' + location.hash.slice(2));
-};
-const lookup = (signal) => fetch('https://api.github.com/gists/a886074f0c9a7625d09d285c16e500b1', { cache: 'no-store', signal })
-  .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-  .then((g) => {
-    const url = new URL(JSON.parse(Object.values(g.files)[0].content).url);
-    if (url.protocol !== 'https:') throw new Error('not https');
-    return url.href;
-  });
-const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-const attempt = (n) => lookup(withTimeout(6000))
-  .then((href) => { try { localStorage.setItem(STORE_KEY, href); } catch {} useUrl(href); })
-  .catch((err) => {
-    if (n < 2) return new Promise((r) => setTimeout(r, 1200)).then(() => attempt(n + 1));
-    let cached = null;
-    try { cached = localStorage.getItem(STORE_KEY); } catch {}
-    if (cached) useUrl(cached);
-    else document.querySelectorAll('.app-off').forEach((e) => { e.hidden = false; });
-  });
-attempt(1);
+// ein Link mit "#!…" (z. B. eine persönliche Einladung) führt direkt weiter in die App unter ihrer festen Adresse
+if (/^#![a-z]+(=[a-z0-9.-]+)?$/.test(location.hash)) location.replace('https://romal10.github.io/rom/#' + location.hash.slice(2));
 </script>
 </body>
 </html>
