@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>ROM · Betrieb</title>
+<style>body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#FAF9F7; color:#4B536F; font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; padding:24px; box-sizing:border-box; }</style>
+</head>
+<body>
+<div><p id="msg">Wird geöffnet …</p>
+<form id="ask" style="display:none;margin-top:14px"><input id="k" type="password" autocomplete="off" placeholder="Zugangsschlüssel einfügen" style="font:inherit;padding:12px 14px;border:1.5px solid #C9CCE3;border-radius:14px;width:min(380px,80vw)"><br><button style="margin-top:12px;font:inherit;font-weight:700;color:#fff;background:#6445DA;border:0;border-radius:14px;padding:12px 26px;cursor:pointer">Öffnen</button></form></div>
+<script>
+// the page is stored encrypted; the key is the part of the link after "#" and is never sent to any server
+(async () => {
+  const say = (t) => { document.getElementById('msg').textContent = t; };
+  try {
+    const k = location.hash.slice(1);
+    if (k.length < 40) { say('Dieses Handbuch ist geschützt. Schlüssel eingeben:'); const f = document.getElementById('ask'); f.style.display = 'block'; f.onsubmit = (e) => { e.preventDefault(); location.hash = document.getElementById('k').value.trim(); }; return; }
+    const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const res = await fetch('data.bin', { cache: 'no-cache' });
+    if (!res.ok) return say('Die Seite ist gerade nicht verfügbar.');
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    document.open(); document.write(new TextDecoder().decode(plain)); document.close();
+  } catch (e) {
+    say('Dieser Link ist nicht mehr gültig. Bitte fragen Sie nach einem neuen.');
+  }
+})();
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>
